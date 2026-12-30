@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Karaca Erkek Kuaförü | Online Randevu</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121216;
+      --card-2: #18181d;
+      --gold: #d4af37;
+      --gold-light: #f0d784;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --border: rgba(212, 175, 55, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    /* Splash Screen */
+    #splash {
+      position: fixed; inset: 0; background: #09090b; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    .splash-logo {
+      font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold);
+      letter-spacing: 3px; text-align: center; animation: pulse 1.6s infinite;
+    }
+    .splash-sub { color: var(--muted); font-size: 0.85rem; margin-top: 8px; letter-spacing: 4px; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.7;transform:scale(0.98)} }
+
+    /* Layout */
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 14px 80px; }
+    header {
+      text-align: center; padding: 22px 14px 18px;
+      border-bottom: 1px solid var(--border); margin-bottom: 16px;
+      background: radial-gradient(circle at top, rgba(212,175,55,0.14), transparent 70%);
+    }
+    .brand { font-family: 'Cinzel', serif; font-size: 1.65rem; color: var(--gold); letter-spacing: 2px; }
+    .tagline { font-size: 0.82rem; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+    /* Announcement */
+    .announcement {
+      display: none; background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.06));
+      border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px;
+      margin-bottom: 16px; font-size: 0.9rem; color: var(--gold-light);
+      align-items: center; gap: 10px;
+    }
+    .announcement.show { display: flex; }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .card-title {
+      font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--gold);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Gallery */
+    .gallery {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px;
+    }
+    .gallery img {
+      width: 100%; height: 110px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* Form Controls */
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      padding: 12px 14px; font-size: 0.95rem; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    /* Time Slots */
+    .slots-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .slot {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 10px 4px; text-align: center;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .slot.available:hover { border-color: var(--gold); color: var(--gold); }
+    .slot.selected {
+      background: var(--gold); color: #09090b; border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212,175,55,0.45);
+    }
+    .slot.booked {
+      background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35);
+      color: #fca5a5; cursor: not-allowed; text-decoration: line-through;
+    }
+    .slot small { display: block; font-size: 0.65rem; font-weight: 400; text-decoration: none; margin-top: 2px; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit;
+    }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b58d1e); color: #09090b; }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-wa { background: #22c55e; color: #052e16; }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); padding: 7px 10px; font-size: 0.8rem; width: auto; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; width: auto; }
+
+    /* Map */
+    .map-box { width: 100%; height: 220px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 10px; }
+    .map-box iframe { width: 100%; height: 100%; border: 0; }
+
+    /* Contact links */
+    .contact-row { display: flex; gap: 10px; margin-top: 10px; }
+    .contact-row a { text-decoration: none; flex: 1; }
+
+    /* Admin Panel */
+    #adminView { display: none; }
+    .admin-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      white-space: nowrap; padding: 9px 14px; border-radius: 10px;
+      background: var(--card-2); color: var(--muted); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold); color: #09090b; border-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .list-item {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .list-info strong { color: var(--gold-light); font-size: 0.95rem; display: block; }
+    .list-info span { color: var(--muted); font-size: 0.8rem; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: var(--gold-dim); color: var(--gold-light);
+    }
+
+    /* Fullscreen Stats Page */
+    #statsFullscreen {
+      display: none; position: fixed; inset: 0; background: var(--bg); z-index: 9000;
+      overflow-y: auto; padding: 18px;
+    }
+    #statsFullscreen.open { display: block; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #09090b; padding: 10px 18px;
+      border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+      z-index: 9999; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo"><i class="fa-solid fa-scissors"></i><br>KARACA</div>
+    <div class="splash-sub">ERKEK KUAFÖRÜ</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- MÜŞTERİ GÖRÜNÜMÜ -->
+  <div id="customerView" class="container">
+    <header>
+      <div class="brand"><i class="fa-solid fa-scissors"></i> KARACA ERKEK KUAFÖRÜ</div>
+      <div class="tagline">Profesyonel Kesim • Sakal Tasarımı • VIP Bakım</div>
+    </header>
+
+    <!-- Duyuru Paneli -->
+    <div id="announcementBox" class="announcement">
+      <i class="fa-solid fa-bullhorn"></i>
+      <span id="announcementText"></span>
+    </div>
+
+    <!-- Randevu Formu -->
+    <div class="card">
+      <div class="card-title"><i class="fa-regular fa-calendar-check"></i> Online Randevu Al</div>
+      <label for="custName">Ad Soyad *</label>
+      <input type="text" id="custName" placeholder="Örn: Ahmet Yılmaz" required>
+
+      <div class="grid-2">
+        <div>
+          <label for="custCount">Kişi Sayısı *</label>
+          <select id="custCount">
+            <option value="1">1 Kişi</option>
+            <option value="2">2 Kişi</option>
+            <option value="3">3 Kişi</option>
+            <option value="4">4 Kişi</option>
+            <option value="5">5+ Kişi</option>
+          </select>
+        </div>
+        <div>
+          <label for="apptDate">Tarih Seçin *</label>
+          <input type="date" id="apptDate">
+        </div>
+      </div>
+
+      <label>Saat Seçin * <span id="selectedTimeLabel" style="color:var(--gold);font-weight:700;"></span></label>
+      <div id="slotsContainer" class="slots-grid">
+        <div class="muted-note" style="grid-column:1/-1;">Saatler yükleniyor...</div>
+      </div>
+      <div class="muted-note"><i class="fa-regular fa-clock"></i> Alınan randevular, seçilen saatten 45 dk sonra otomatik olarak boş görünür.</div>
+
+      <button class="btn btn-wa" style="margin-top:16px;" onclick="createAppointment()">
+        <i class="fa-brands fa-whatsapp"></i> Randevu Oluştur ve WhatsApp'a Gönder
+      </button>
+    </div>
+
+    <!-- Galeri -->
+    <div class="card">
+      <div class="card-title"><i class="fa-regular fa-images"></i> Salonumuzdan Kareler</div>
+      <div class="gallery">
+        <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=400&q=80" alt="Karaca Kuaför 1">
+        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=400&q=80" alt="Karaca Kuaför 2">
+        <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=400&q=80" alt="Karaca Kuaför 3">
+      </div>
+    </div>
+
+    <!-- Hakkımızda -->
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-crown"></i> Hakkımızda</div>
+      <p style="font-size:0.9rem; color:#d4d4d8;">
+        <strong>Karaca Erkek Kuaförü</strong> olarak klasik berber kültürünü modern saç ve sakal tasarım teknikleriyle buluşturuyoruz. Hijyenik ortamımız, kaliteli bakım ürünlerimiz ve deneyimli ekibimizle her müşterimize özel ilgi sunuyor; tarzınızı en iyi şekilde yansıtmanız için çalışıyoruz. Sıra beklemeden konforlu bir hizmet için online randevunuzu hemen oluşturabilirsiniz.
+      </p>
+    </div>
+
+    <!-- İletişim & Konum -->
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-location-dot"></i> İletişim & Konum</div>
+      <div id="displayAddress" style="font-size:0.88rem; color:#d4d4d8; margin-bottom:6px;">Yükleniyor...</div>
+      <div class="contact-row">
+        <a id="callLink" href="#"><button class="btn btn-dark"><i class="fa-solid fa-phone"></i> <span id="displayPhone">Ara</span></button></a>
+        <a id="waLink" href="#" target="_blank"><button class="btn btn-wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button></a>
+      </div>
+      <div class="map-box">
+        <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Hatay+Dortyol&output=embed"></iframe>
+      </div>
+    </div>
+
+    <div style="text-align:center; font-size:0.75rem; color:var(--muted); margin-top:20px;">
+      © 2026 Karaca Erkek Kuaförü • Tüm hakları saklıdır.
+    </div>
+  </div>
+
+  <!-- ADMİN PANELİ (#admin) -->
+  <div id="adminView" class="container">
+    <header style="display:flex; justify-content:space-between; align-items:center; text-align:left;">
+      <div>
+        <div class="brand" style="font-size:1.3rem;">ADMİN PANELİ</div>
+        <div class="tagline">Karaca Erkek Kuaförü Yönetimi</div>
+      </div>
+      <button class="btn btn-dark btn-sm" onclick="goCustomer()"><i class="fa-solid fa-arrow-left"></i> Müşteri Ekranı</button>
+    </header>
+
+    <!-- Giriş Ekranı -->
+    <div id="adminLoginCard" class="card">
+      <div class="card-title"><i class="fa-solid fa-lock"></i> Yönetici Girişi</div>
+      <label for="adminPin">Yönetici Şifresi</label>
+      <input type="password" id="adminPin" placeholder="Şifrenizi girin">
+      <button class="btn btn-gold" style="margin-top:12px;" onclick="loginAdmin()">Giriş Yap</button>
+    </div>
+
+    <!-- Panel İçeriği -->
+    <div id="adminContent" style="display:none;">
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('tabAppts', this)"><i class="fa-regular fa-calendar"></i> Randevular</button>
+        <button class="tab-btn" onclick="switchTab('tabBlock', this)"><i class="fa-solid fa-ban"></i> Doluluk Ekle</button>
+        <button class="tab-btn" onclick="switchTab('tabCredit', this)"><i class="fa-solid fa-wallet"></i> Veresiye</button>
+        <button class="tab-btn" onclick="switchTab('tabSettings', this)"><i class="fa-solid fa-gear"></i> Ayarlar & Duyuru</button>
+        <button class="tab-btn" onclick="openStatsFullscreen()"><i class="fa-solid fa-chart-simple"></i> Müşteri Sayısı</button>
+      </div>
+
+      <!-- Randevular Sekmesi -->
+      <div id="tabAppts" class="tab-content active card">
+        <div class="card-title">Gelen Randevular & Doluluklar</div>
+        <label for="adminFilterDate">Tarihe Göre Filtrele</label>
+        <input type="date" id="adminFilterDate" onchange="renderAdminAppointments()">
+        <div id="adminApptsList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Manuel Doluluk Ekle Sekmesi -->
+      <div id="tabBlock" class="tab-content card">
+        <div class="card-title">Manuel Doluluk Ekle</div>
+        <label for="blockDate">Tarih</label>
+        <input type="date" id="blockDate">
+        <label for="blockTime">Saat</label>
+        <select id="blockTime"></select>
+        <label for="blockNote">Not (Opsiyonel)</label>
+        <input type="text" id="blockNote" placeholder="Örn: Dükkan dışı / Özel randevu">
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="addManualBlock()">Saati Dolu Olarak İşaretle</button>
+      </div>
+
+      <!-- Veresiye Defteri Sekmesi -->
+      <div id="tabCredit" class="tab-content card">
+        <div class="card-title">Veresiye Defteri (WhatsApp Hatırlatıcılı)</div>
+        <label for="creditName">Müşteri Adı Soyadı *</label>
+        <input type="text" id="creditName" placeholder="Örn: Mehmet Demir">
+        <div class="grid-2">
+          <div>
+            <label for="creditPhone">Telefon (İsteğe Bağlı)</label>
+            <input type="tel" id="creditPhone" placeholder="05xx xxx xx xx">
+          </div>
+          <div>
+            <label for="creditAmount">Tutar / Borç (TL) *</label>
+            <input type="number" id="creditAmount" placeholder="Örn: 350">
+          </div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="addCredit()">Veresiye Kaydet</button>
+        <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <strong style="color:var(--gold);">Kayıtlı Veresiyeler</strong>
+            <span id="totalCredit" class="badge">Toplam: 0 TL</span>
+          </div>
+          <div id="creditList"></div>
+        </div>
+      </div>
+
+      <!-- Ayarlar & Duyuru Sekmesi -->
+      <div id="tabSettings" class="tab-content card">
+        <div class="card-title">Saat, Duyuru ve İletişim Ayarları</div>
+        <div class="grid-2">
+          <div>
+            <label for="setOpen">Sabah Açılış Saati</label>
+            <input type="time" id="setOpen" value="09:00">
+          </div>
+          <div>
+            <label for="setClose">Akşam Kapanış Saati</label>
+            <input type="time" id="setClose" value="21:00">
+          </div>
+        </div>
+        <label for="setPhone">WhatsApp / İletişim Numarası (Başında 90 ile veya 05xx)</label>
+        <input type="text" id="setPhone" placeholder="Örn: 905551234567">
+        <label for="setAddress">Adres Metni</label>
+        <input type="text" id="setAddress" placeholder="Örn: Dörtyol, Hatay">
+        <label for="setMapQuery">Harita Konum Sorgusu veya Link</label>
+        <input type="text" id="setMapQuery" placeholder="Örn: Dörtyol Hatay Karaca Kuaför">
+        <label for="setAnnouncement">Müşteri Duyuru Mesajı (Boş bırakılırsa gizlenir)</label>
+        <textarea id="setAnnouncement" rows="3" placeholder="Örn: Pazar günleri açığız!"></textarea>
+        <button class="btn btn-gold" style="margin-top:14px;" onclick="saveSettings()">Ayarları Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAM EKRAN MÜŞTERİ İSTATİSTİK SAYFASI -->
+  <div id="statsFullscreen">
+    <div class="container" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+        <div>
+          <div class="brand" style="font-size:1.35rem;">Müşteri Geliş Sayıları</div>
+          <div class="tagline">Toplam randevu geçmişine göre sıralanır</div>
+        </div>
+        <button class="btn btn-dark btn-sm" onclick="closeStatsFullscreen()"><i class="fa-solid fa-xmark"></i> Kapat</button>
+      </div>
+      <div id="statsList"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc,
+      collection, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQxJt_FrMv4NgMERXLih0CQuUpptFv-6E",
+      authDomain: "orhankaraca.firebaseapp.com",
+      projectId: "orhankaraca",
+      storageBucket: "orhankaraca.firebasestorage.app",
+      messagingSenderId: "901309898496",
+      appId: "1:901309898496:web:74395ad87f9f747f481de5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ADMIN_PIN = "1234"; // İstediğin şifre ile değiştirebilirsin
+    let settings = {
+      openTime: "09:00",
+      closeTime: "21:00",
+      phone: "905551234567",
+      address: "Dörtyol, Hatay",
+      mapQuery: "Dörtyol, Hatay",
+      announcement: ""
+    };
+    let appointments = [];
+    let credits = [];
+    let selectedSlot = null;
+
+    // Splash hide
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 900);
+
+    // Date defaults
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('apptDate').value = todayStr;
+    document.getElementById('apptDate').min = todayStr;
+    document.getElementById('adminFilterDate').value = todayStr;
+    document.getElementById('blockDate').value = todayStr;
+
+    // Toast helper
+    window.showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2600);
+    };
+
+    // Routing (#admin)
+    function checkRoute() {
+      if (location.hash === '#admin') {
+        document.getElementById('customerView').style.display = 'none';
+        document.getElementById('adminView').style.display = 'block';
+      } else {
+        document.getElementById('customerView').style.display = 'block';
+        document.getElementById('adminView').style.display = 'none';
+      }
+    }
+    window.addEventListener('hashchange', checkRoute);
+    checkRoute();
+
+    window.goCustomer = () => { location.hash = ''; };
+
+    // Admin login
+    window.loginAdmin = () => {
+      if (document.getElementById('adminPin').value === ADMIN_PIN) {
+        document.getElementById('adminLoginCard').style.display = 'none';
+        document.getElementById('adminContent').style.display = 'block';
+        showToast('Yönetici girişi başarılı');
+      } else {
+        showToast('Hatalı şifre!');
+      }
+    };
+
+    window.switchTab = (tabId, btn) => {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    };
+
+    // Format Phone for WhatsApp
+    function normalizePhone(p) {
+      let d = (p || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '90' + d.slice(1);
+      else if (d.length === 10 && d.startsWith('5')) d = '90' + d;
+      return d;
+    }
+
+    // Generate 30-min slots
+    function generateTimeSlots(openStr, closeStr) {
+      const slots = [];
+      let [oh, om] = openStr.split(':').map(Number);
+      let [ch, cm] = closeStr.split(':').map(Number);
+      let cur = oh * 60 + om;
+      const end = ch * 60 + cm;
+      while (cur <= end) {
+        const hh = String(Math.floor(cur / 60)).padStart(2, '0');
+        const mm = String(cur % 60).padStart(2, '0');
+        slots.push(`${hh}:${mm}`);
+        cur += 30;
+      }
+      return slots;
+    }
+
+    // 45-minute rule check: Returns true if slot is currently occupied
+    function isSlotOccupied(dateStr, timeStr) {
+      const now = new Date();
+      const slotDateTime = new Date(`${dateStr}T${timeStr}:00`);
+      const freeAfter = new Date(slotDateTime.getTime() + 45 * 60 * 1000);
+      // Eğer o randevu saatinden 45 dakika geçtiyse boş görünür
+      if (now >= freeAfter) return false;
+      return appointments.some(a => a.date === dateStr && a.time === timeStr);
+    }
+
+    // Listen Settings
+    onSnapshot(doc(db, 'settings', 'config'), (snap) => {
+      if (snap.exists()) {
+        settings = { ...settings, ...snap.data() };
+      }
+      applySettingsToUI();
+      renderCustomerSlots();
+      fillBlockTimeOptions();
+    });
+
+    function applySettingsToUI() {
+      const annBox = document.getElementById('announcementBox');
+      if (settings.announcement && settings.announcement.trim()) {
+        document.getElementById('announcementText').textContent = settings.announcement;
+        annBox.classList.add('show');
+      } else {
+        annBox.classList.remove('show');
+      }
+
+      document.getElementById('displayAddress').textContent = settings.address || 'Adres belirtilmedi';
+      document.getElementById('displayPhone').textContent = settings.phone || 'Ara';
+      const cleanP = normalizePhone(settings.phone);
+      document.getElementById('callLink').href = `tel:+${cleanP}`;
+      document.getElementById('waLink').href = `https://wa.me/${cleanP}`;
+      document.getElementById('mapFrame').src = `https://www.google.com/maps?q=${encodeURIComponent(settings.mapQuery || settings.address || 'Dörtyol Hatay')}&output=embed`;
+
+      // Admin inputs
+      document.getElementById('setOpen').value = settings.openTime || '09:00';
+      document.getElementById('setClose').value = settings.closeTime || '21:00';
+      document.getElementById('setPhone').value = settings.phone || '';
+      document.getElementById('setAddress').value = settings.address || '';
+      document.getElementById('setMapQuery').value = settings.mapQuery || '';
+      document.getElementById('setAnnouncement').value = settings.announcement || '';
+    }
+
+    // Listen Appointments
+    onSnapshot(collection(db, 'appointments'), (snap) => {
+      appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCustomerSlots();
+      renderAdminAppointments();
+      if (document.getElementById('statsFullscreen').classList.contains('open')) {
+        renderStats();
+      }
+    });
+
+    // Listen Credits
+    onSnapshot(collection(db, 'credits'), (snap) => {
+      credits = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCredits();
+    });
+
+    // Auto-refresh slots every 30s so 45-min rule updates live
+    setInterval(renderCustomerSlots, 30000);
+
+    document.getElementById('apptDate').addEventListener('change', () => {
+      selectedSlot = null;
+      document.getElementById('selectedTimeLabel').textContent = '';
+      renderCustomerSlots();
+    });
+
+    function renderCustomerSlots() {
+      const container = document.getElementById('slotsContainer');
+      const dateStr = document.getElementById('apptDate').value;
+      const slots = generateTimeSlots(settings.openTime || '09:00', settings.closeTime || '21:00');
+      container.innerHTML = '';
+
+      slots.forEach(time => {
+        const occupied = isSlotOccupied(dateStr, time);
+        const div = document.createElement('div');
+        div.className = `slot ${occupied ? 'booked' : 'available'} ${selectedSlot === time ? 'selected' : ''}`;
+        div.innerHTML = `${time}<small>${occupied ? 'Dolu' : 'Müsait'}</small>`;
+        if (!occupied) {
+          div.onclick = () => {
+            selectedSlot = time;
+            document.getElementById('selectedTimeLabel').textContent = `(${time} seçildi)`;
+            renderCustomerSlots();
+          };
+        }
+        container.appendChild(div);
+      });
+    }
+
+    function fillBlockTimeOptions() {
+      const sel = document.getElementById('blockTime');
+      const slots = generateTimeSlots(settings.openTime || '09:00', settings.closeTime || '21:00');
+      sel.innerHTML = slots.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    // Create Appointment
+    window.createAppointment = async () => {
+      const name = document.getElementById('custName').value.trim();
+      const count = document.getElementById('custCount').value;
+      const date = document.getElementById('apptDate').value;
+
+      if (!name) return showToast('Lütfen ad soyad girin!');
+      if (!selectedSlot) return showToast('Lütfen bir saat seçin!');
+      if (isSlotOccupied(date, selectedSlot)) return showToast('Bu saat az önce doldu, başka saat seçin.');
+
+      try {
+        await addDoc(collection(db, 'appointments'), {
+          name, count: Number(count), date, time: selectedSlot,
+          type: 'customer', createdAt: new Date().toISOString()
+        });
+        const cleanP = normalizePhone(settings.phone);
+        const msg = `Merhaba Karaca Erkek Kuaförü, randevu almak istiyorum:%0A` +
+          `👤 Ad Soyad: ${encodeURIComponent(name)}%0A` +
+          `👥 Kişi Sayısı: ${count}%0A` +
+          `📅 Tarih: ${date}%0A` +
+          `⏰ Saat: ${selectedSlot}%0A` +
+          `Onayınızı bekliyorum, teşekkürler.`;
+        selectedSlot = null;
+        document.getElementById('selectedTimeLabel').textContent = '';
+        document.getElementById('custName').value = '';
+        showToast('Randevu kaydedildi, WhatsApp açılıyor...');
+        setTimeout(() => { window.open(`https://wa.me/${cleanP}?text=${msg}`, '_blank'); }, 600);
+      } catch (e) {
+        showToast('Hata oluştu: ' + e.message);
+      }
+    };
+
+    // Admin: Save Settings
+    window.saveSettings = async () => {
+      try {
+        await setDoc(doc(db, 'settings', 'config'), {
+          openTime: document.getElementById('setOpen').value,
+          closeTime: document.getElementById('setClose').value,
+          phone: document.getElementById('setPhone').value.trim(),
+          address: document.getElementById('setAddress').value.trim(),
+          mapQuery: document.getElementById('setMapQuery').value.trim(),
+          announcement: document.getElementById('setAnnouncement').value.trim()
+        });
+        showToast('Ayarlar ve duyuru kaydedildi!');
+      } catch (e) {
+        showToast('Kaydedilemedi: ' + e.message);
+      }
+    };
+
+    // Admin: Render Appointments
+    window.renderAdminAppointments = () => {
+      const date = document.getElementById('adminFilterDate').value;
+      const list = document.getElementById('adminApptsList');
+      const filtered = appointments.filter(a => a.date === date).sort((a, b) => a.time.localeCompare(b.time));
+      if (!filtered.length) {
+        list.innerHTML = '<div class="muted-note">Bu tarih için kayıtlı randevu yok.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(a => `
+        <div class="list-item">
+          <div class="list-info">
+            <strong>${a.time} — ${a.name}</strong>
+            <span>${a.type === 'block' ? 'Manuel Doluluk' : a.count + ' Kişi'} ${a.note ? '• ' + a.note : ''}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteAppt('${a.id}')"><i class="fa-solid fa-trash"></i> Sil</button>
+        </div>
+      `).join('');
+    };
+
+    window.deleteAppt = async (id) => {
+      if (!confirm('Bu kaydı silmek istiyor musunuz?')) return;
+      await deleteDoc(doc(db, 'appointments', id));
+      showToast('Kayıt silindi');
+    };
+
+    // Admin: Manual Block
+    window.addManualBlock = async () => {
+      const date = document.getElementById('blockDate').value;
+      const time = document.getElementById('blockTime').value;
+      const note = document.getElementById('blockNote').value.trim();
+      await addDoc(collection(db, 'appointments'), {
+        name: 'DOLU', count: 0, date, time, note, type: 'block', createdAt: new Date().toISOString()
+      });
+      document.getElementById('blockNote').value = '';
+      showToast(`${date} ${time} dolu olarak işaretlendi!`);
+    };
+
+    // Admin: Credit (Veresiye)
+    window.addCredit = async () => {
+      const name = document.getElementById('creditName').value.trim();
+      const phone = document.getElementById('creditPhone').value.trim();
+      const amount = Number(document.getElementById('creditAmount').value);
+      if (!name || !amount) return showToast('Ad soyad ve tutar zorunludur!');
+      await addDoc(collection(db, 'credits'), {
+        name, phone, amount, createdAt: new Date().toISOString()
+      });
+      document.getElementById('creditName').value = '';
+      document.getElementById('creditPhone').value = '';
+      document.getElementById('creditAmount').value = '';
+      showToast('Veresiye eklendi!');
+    };
+
+    function renderCredits() {
+      const list = document.getElementById('creditList');
+      let total = 0;
+      if (!credits.length) {
+        list.innerHTML = '<div class="muted-note">Kayıtlı veresiye bulunmuyor.</div>';
+        document.getElementById('totalCredit').textContent = 'Toplam: 0 TL';
+        return;
+      }
+      list.innerHTML = credits.map(c => {
+        total += Number(c.amount || 0);
+        const waBtn = c.phone
+          ? `<a href="https://wa.me/${normalizePhone(c.phone)}?text=${encodeURIComponent(`Merhaba ${c.name}, Karaca Erkek Kuaförü'nden ${c.amount} TL tutarındaki bakiyeniz için hatırlatma mesajıdır. İyi günler dileriz.`)}" target="_blank" style="text-decoration:none;"><button class="btn btn-wa btn-sm"><i class="fa-brands fa-whatsapp"></i> Hatırlat</button></a>`
+          : '';
+        return `
+          <div class="list-item">
+            <div class="list-info">
+              <strong>${c.name} — ${c.amount} TL</strong>
+              <span>${c.phone ? c.phone : 'Telefon yok'}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${waBtn}
+              <button class="btn btn-danger" onclick="deleteCredit('${c.id}')"><i class="fa-solid fa-check"></i> Ödendi</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('totalCredit').textContent = `Toplam: ${total} TL`;
+    }
+
+    window.deleteCredit = async (id) => {
+      if (!confirm('Borç ödendi olarak silinsin mi?')) return;
+      await deleteDoc(doc(db, 'credits', id));
+      showToast('Veresiye kapatıldı');
+    };
+
+    // Fullscreen Customer Stats
+    window.openStatsFullscreen = () => {
+      document.getElementById('statsFullscreen').classList.add('open');
+      renderStats();
+    };
+    window.closeStatsFullscreen = () => {
+      document.getElementById('statsFullscreen').classList.remove('open');
+    };
+
+    function renderStats() {
+      const counts = {};
+      appointments.forEach(a => {
+        if (a.type === 'block') return;
+        const key = (a.name || '').trim().toLowerCase();
+        if (!key) return;
+        if (!counts[key]) counts[key] = { name: a.name.trim(), count: 0, lastDate: a.date };
+        counts[key].count += 1;
+        if (a.date > counts[key].lastDate) counts[key].lastDate = a.date;
+      });
+      const sorted = Object.values(counts).sort((a, b) => b.count - a.count);
+      const list = document.getElementById('statsList');
+      if (!sorted.length) {
+        list.innerHTML = '<div class="muted-note">Henüz müşteri randevusu bulunmuyor.</div>';
+        return;
+      }
+      list.innerHTML = sorted.map((s, i) => `
+        <div class="list-item">
+          <div class="list-info">
+            <strong>#${i + 1} ${s.name}</strong>
+            <span>Son geliş: ${s.lastDate}</span>
+          </div>
+          <span class="badge" style="font-size:0.9rem; padding:6px 12px;">${s.count} Kez</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
